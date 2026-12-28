@@ -24,23 +24,21 @@ export function addBrowser(fn) {
         }
 
         /**
-         * for normal browser-windows, we use the beforeunload-event
+         * For normal browser-windows and iframes, we use the pagehide-event.
+         * The unload-event is not used: Chrome no longer fires it by default
+         * and blocks it under Permissions-Policy.
+         * The beforeunload-event is not used: it also fires for navigations that
+         * end in the back/forward cache, so the function would run for a page
+         * that can be restored and keep running.
+         * A pagehide with event.persisted set means the page enters the
+         * back/forward cache, so the function is not run then.
+         * @link https://developer.chrome.com/docs/web-platform/deprecating-unload
+         * @link https://developer.mozilla.org/en-US/docs/Web/API/Window/pagehide_event
          */
-        window.addEventListener('beforeunload', () => {
-            fn();
-        }, true);
-
-        /**
-         * for iframes, we have to use the unload-event
-         * @link https://stackoverflow.com/q/47533670/3443137
-         */
-        window.addEventListener('unload', () => {
-            fn();
+        window.addEventListener('pagehide', (event) => {
+            if (!event.persisted) {
+                fn();
+            }
         }, true);
     }
-
-    /**
-     * TODO add fallback for safari-mobile
-     * @link https://stackoverflow.com/a/26193516/3443137
-     */
 }
