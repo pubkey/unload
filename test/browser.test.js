@@ -1,5 +1,6 @@
 import AsyncTestUtil from 'async-test-util';
 import assert from 'assert';
+import * as unload from '../';
 
 async function pingServerCount() {
     const url = 'http://localhost:23230/json/';
@@ -65,6 +66,18 @@ describe('browser.test.js', () => {
             const countAfter = unloadDoneCount;
             return countAfter > countBefore;
         }, 0, 200);
+    });
+    it('run on pagehide, but not when the page enters the back/forward cache', () => {
+        let runCount = 0;
+        unload.add(() => {
+            runCount = runCount + 1;
+        });
+
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+        assert.strictEqual(runCount, 0);
+
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+        assert.strictEqual(runCount, 1);
     });
     it('should not crash inside of a webworker', async () => {
         // https://stackoverflow.com/a/40581869/3443137

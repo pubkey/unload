@@ -16,8 +16,7 @@ process.on('uncaughtException'); // catches uncaught exceptions
 
 When browser:
 ```js
-window.addEventListener('beforeunload'); // closing of normal browser-window
-window.addEventListener('unload'); // closed inside of iframe
+window.addEventListener('pagehide'); // closing of a browser-window or iframe, skipped when the page enters the back/forward cache
 ```
 
 # Usage
